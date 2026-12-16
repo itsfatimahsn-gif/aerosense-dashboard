@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="AeroSense - Global Air Quality Intelligence Dashboard">
+
+    <title>AeroSense | Air Quality Intelligence</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">A</div>
+            <div>
+                <h2>AeroSense</h2>
+                <span>INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav>
+            <a href="#overview" class="nav-link active">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="#pollution" class="nav-link">
+                <span>◈</span> Pollution Levels
+            </a>
+
+            <a href="#analytics" class="nav-link">
+                <span>▥</span> Analytics
+            </a>
+
+            <a href="#forecast" class="nav-link">
+                <span>◷</span> Air Quality Forecast
+            </a>
+
+            <a href="#map-section" class="nav-link">
+                <span>◎</span> Air Quality Map
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="source-badge">
+                <span class="green-dot"></span>
+                API MONITORING
+            </div>
+            <p>Global environmental intelligence platform</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">ENVIRONMENT / MONITORING</p>
+                <h1>Air Quality Intelligence</h1>
+                <p class="subtitle">
+                    Monitor pollution levels and environmental conditions
+                </p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="live-indicator">
+                    <span class="green-dot"></span>
+                    LIVE DATA
+                </div>
+
+                <div class="date-display" id="currentDate">
+                    Loading date...
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- CONNECTION STATUS -->
+        <section class="connection-bar">
+
+            <div class="connection-left">
+                <span class="green-dot"></span>
+                <span id="connectionStatus">
+                    Connecting to air quality API...
+                </span>
+            </div>
+
+            <div class="connection-right">
+                Last updated:
+                <strong id="lastUpdated">Waiting...</strong>
+            </div>
+
+        </section>
+
+
+        <!-- CITY SEARCH -->
+        <section class="city-search-panel">
+
+            <div>
+                <h2>Explore Air Quality</h2>
+                <p>Search for a city to view its environmental conditions.</p>
+            </div>
+
+            <div class="search-controls">
+
+                <input
+                    type="text"
+                    id="citySearch"
+                    placeholder="Enter city name..."
+                    value="Lahore"
+                    autocomplete="off"
+                >
+
+                <button id="searchButton">
+                    Search City
+                </button>
+
+            </div>
+
+            <p id="searchMessage"></p>
+
+        </section>
+
+
+        <!-- OVERVIEW -->
+        <section id="overview">
+
+            <div class="section-title">
+                <div>
+                    <h2>Environmental Overview</h2>
+                    <p id="selectedCity">Current location: Lahore</p>
+                </div>
+
+                <span class="period-badge">CURRENT CONDITIONS</span>
+            </div>
+
+
+            <!-- MAIN AQI CARD -->
+            <div class="aqi-main-card">
+
+                <div class="aqi-info">
+                    <span class="card-label">AIR QUALITY INDEX</span>
+
+                    <h2 id="aqiValue">--</h2>
+
+                    <h3 id="aqiCategory">Loading air quality...</h3>
+
+                    <p id="aqiDescription">
+                        Retrieving environmental information.
+                    </p>
+                </div>
+
+                <div class="aqi-visual">
+                    <div class="aqi-circle">
+                        <span id="aqiCircleValue">--</span>
+                        <small>US AQI</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="card-top">
+                        <span class="card-label">PM2.5</span>
+                        <span class="card-icon blue">●</span>
+                    </div>
+                    <h3 id="pm25Value">--</h3>
+                    <p>Fine particulate matter (µg/m³)</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="card-top">
+                        <span class="card-label">PM10</span>
+                        <span class="card-icon orange">●</span>
+                    </div>
+                    <h3 id="pm10Value">--</h3>
+                    <p>Coarse particulate matter (µg/m³)</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="card-top">
+                        <span class="card-label">NITROGEN DIOXIDE</span>
+                        <span class="card-icon purple">●</span>
+                    </div>
+                    <h3 id="no2Value">--</h3>
+                    <p>NO₂ concentration (µg/m³)</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="card-top">
+                        <span class="card-label">OZONE</span>
+                        <span class="card-icon green">●</span>
+                    </div>
+                    <h3 id="ozoneValue">--</h3>
+                    <p>O₃ concentration (µg/m³)</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- POLLUTION LEVELS -->
+        <section id="pollution">
+
+            <div class="section-title">
+                <div>
+                    <h2>Pollutant Monitoring</h2>
+                    <p>Detailed atmospheric pollutant concentrations</p>
+                </div>
+            </div>
+
+            <div class="pollution-grid">
+
+                <article class="content-panel pollutant-card">
+                    <h3>Carbon Monoxide</h3>
+                    <h2 id="coValue">--</h2>
+                    <p>CO concentration (µg/m³)</p>
+                </article>
+
+                <article class="content-panel pollutant-card">
+                    <h3>Sulphur Dioxide</h3>
+                    <h2 id="so2Value">--</h2>
+                    <p>SO₂ concentration (µg/m³)</p>
+                </article>
+
+                <article class="content-panel pollutant-card">
+                    <h3>Nitrogen Dioxide</h3>
+                    <h2 id="no2DetailValue">--</h2>
+                    <p>NO₂ concentration (µg/m³)</p>
+                </article>
+
+                <article class="content-panel pollutant-card">
+                    <h3>Dust Particles</h3>
+                    <h2 id="dustValue">--</h2>
+                    <p>Dust concentration (µg/m³)</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section id="analytics">
+
+            <div class="section-title">
+                <div>
+                    <h2>Air Quality Analytics</h2>
+                    <p>Understand pollution patterns and variations</p>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+
+                <article class="content-panel chart-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Hourly PM2.5 Trend</h2>
+                            <p>Fine particle concentration over time</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <canvas id="pm25Chart"></canvas>
+                    </div>
+
+                </article>
+
+
+                <article class="content-panel chart-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Pollutant Comparison</h2>
+                            <p>Comparison of atmospheric pollutants</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <canvas id="pollutantChart"></canvas>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- AIR QUALITY INSIGHTS -->
+        <section class="content-panel insights-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Environmental Insights</h2>
+                    <p>Automatically generated observations from air quality data</p>
+                </div>
+
+                <span class="insight-tag">SMART INSIGHTS</span>
+            </div>
+
+            <div id="airInsights">
+                <p>Generating environmental insights...</p>
+            </div>
+
+        </section>
+
+
+        <!-- FORECAST -->
+        <section id="forecast">
+
+            <div class="section-title">
+                <div>
+                    <h2>Air Quality Forecast</h2>
+                    <p>Upcoming environmental conditions</p>
+                </div>
+
+                <span class="period-badge">5-DAY FORECAST</span>
+            </div>
+
+            <div class="forecast-grid" id="forecastGrid">
+                <p>Loading forecast...</p>
+            </div>
+
+        </section>
+
+
+        <!-- MAP -->
+        <section id="map-section" class="content-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Air Quality Map</h2>
+                    <p>Explore the selected location geographically</p>
+                </div>
+
+                <span class="map-tag">INTERACTIVE MAP</span>
+            </div>
+
+            <div id="airQualityMap"></div>
+
+            <p class="map-caption">
+                Map displays the selected city's location.
+                Air quality values are provided separately by the API.
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+
+            <div>
+                <h3>AEROSENSE</h3>
+                <p>Global Air Quality Intelligence Dashboard</p>
+            </div>
+
+            <div>
+                <p>Data Source: Open-Meteo Air Quality API</p>
+                <p>Map: OpenStreetMap contributors</p>
+            </div>
+
+        </footer>
+
+    </main>
+
+
+    <!-- LEAFLET JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- DASHBOARD JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
